@@ -9,6 +9,11 @@ import {
   UserPortfolioState,
 } from '../../types/portfolio';
 import { formatNZD } from '../../utils/format';
+import {
+  FixedInterestSortMode,
+  getMaturityUrgency,
+  sortFixedInterestHoldings,
+} from '../../utils/fixedInterest';
 
 const NZ_BANK_PRESETS = [
   'ANZ',
@@ -55,9 +60,15 @@ export const FixedInterestPanel: React.FC<FixedInterestPanelProps> = ({
   const [fiFrequency, setFiFrequency] = useState<PaymentFrequency>('maturity');
   const [fiDepositId, setFiDepositId] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [sortBy, setSortBy] = useState<FixedInterestSortMode>('maturity');
 
   const holdingsList: FixedInterestHolding[] =
     portfolioState.fixedInterest || portfolioState.cashDeposits || [];
+
+  const sortedHoldings = React.useMemo(
+    () => sortFixedInterestHoldings(holdingsList, sortBy),
+    [holdingsList, sortBy]
+  );
 
   const availableBuckets = React.useMemo(() => {
     return portfolioState.buckets;
@@ -403,12 +414,50 @@ export const FixedInterestPanel: React.FC<FixedInterestPanelProps> = ({
       }
     >
       <div className="space-y-2 text-xs">
+        {/* Sort Controls */}
+        {holdingsList.length > 1 && (
+          <div className="flex items-center justify-end gap-1.5 pb-0.5">
+            <span className="text-[11px] text-slate-500">Order by:</span>
+            <div
+              className="inline-flex rounded-lg bg-slate-900 border border-slate-800 p-0.5"
+              role="group"
+              aria-label="Order fixed interest holdings"
+            >
+              <button
+                type="button"
+                onClick={() => setSortBy('maturity')}
+                aria-pressed={sortBy === 'maturity'}
+                className={`px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors ${
+                  sortBy === 'maturity'
+                    ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                    : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                }`}
+              >
+                Closest maturity
+              </button>
+              <button
+                type="button"
+                onClick={() => setSortBy('bank')}
+                aria-pressed={sortBy === 'bank'}
+                className={`px-2 py-0.5 rounded-md text-[11px] font-medium transition-colors ${
+                  sortBy === 'bank'
+                    ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                    : 'text-slate-400 hover:text-slate-200 border border-transparent'
+                }`}
+              >
+                Bank
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Existing Holdings List */}
-        {holdingsList.map((dep) => {
+        {sortedHoldings.map((dep) => {
           const category = dep.category || dep.type || 'term_deposit';
           const isBond = category === 'bond';
           const isCash = category === 'cash';
           const isEditingThis = editingId === dep.id;
+          const maturityUrgency = getMaturityUrgency(dep.maturityDate);
 
           return (
             <React.Fragment key={dep.id}>
@@ -452,13 +501,23 @@ export const FixedInterestPanel: React.FC<FixedInterestPanelProps> = ({
                     )}
                   </div>
 
-                  <div className="text-[11px] text-slate-400 mt-1 flex items-center gap-3 flex-wrap">
+                  <div className="text-[11px] text-slate-400 mt-1 flex items-center gap-2.5 flex-wrap">
                     {dep.interestRate !== undefined && (
                       <span className="text-emerald-400 font-mono">{dep.interestRate.toFixed(2)}% p.a.</span>
                     )}
-                    {dep.maturityDate && (
-                      <span className="text-slate-500 font-mono">Matures: {dep.maturityDate}</span>
-                    )}
+                    {dep.maturityDate ? (
+                      <span
+                        className={`px-1.5 py-0.5 rounded text-[10px] font-mono border whitespace-nowrap ${
+                          maturityUrgency === 'matured'
+                            ? 'bg-rose-950/80 text-rose-300 border-rose-700/60'
+                            : 'bg-slate-900 text-slate-200 border-slate-700/80'
+                        }`}
+                      >
+                        {maturityUrgency === 'matured' ? 'Matured' : 'Matures'}: {dep.maturityDate}
+                      </span>
+                    ) : !isCash ? (
+                      <span className="text-slate-500 italic">No maturity date</span>
+                    ) : null}
                     {dep.frequency && dep.frequency !== 'maturity' && (
                       <span className="text-slate-500 capitalize">({dep.frequency})</span>
                     )}
