@@ -153,29 +153,31 @@ export const FundAllocationsPanel: React.FC<FundAllocationsPanelProps> = ({
     return portfolioState.buckets;
   }, [portfolioState.buckets]);
 
+  const registryCodeSet = useMemo(() => {
+    const s = new Set<string>();
+    for (const rf of fundsRegistry) {
+      s.add(rf.code.toUpperCase());
+    }
+    return s;
+  }, [fundsRegistry]);
+
   const customCodeSet = useMemo(() => {
     const s = new Set<string>();
     for (const c of portfolioState.customFunds || []) {
-      s.add(c.code.toUpperCase());
+      const codeUpper = c.code.toUpperCase();
+      if (!registryCodeSet.has(codeUpper)) {
+        s.add(codeUpper);
+      }
     }
     return s;
-  }, [portfolioState.customFunds]);
+  }, [portfolioState.customFunds, registryCodeSet]);
 
-  // Combine custom funds, static registry funds, and preset funds
+  // Combine static registry funds, user custom funds, and any remaining held codes
   const combinedFunds = useMemo(() => {
     const list: FundMetadata[] = [];
     const seenCodes = new Set<string>();
 
-    // 1. User custom funds (highest priority)
-    for (const cf of portfolioState.customFunds || []) {
-      const codeUpper = cf.code.toUpperCase();
-      if (!seenCodes.has(codeUpper)) {
-        seenCodes.add(codeUpper);
-        list.push(cf);
-      }
-    }
-
-    // 2. Static funds registry (exclude pure listed ETFs unless user has existing fund balance)
+    // 1. Static funds registry (takes precedence over stale custom placeholders once ingested)
     for (const rf of fundsRegistry) {
       const codeUpper = rf.code.toUpperCase();
       const isListedEtf =
@@ -188,6 +190,15 @@ export const FundAllocationsPanel: React.FC<FundAllocationsPanelProps> = ({
       if (!seenCodes.has(codeUpper)) {
         seenCodes.add(codeUpper);
         list.push(rf);
+      }
+    }
+
+    // 2. User custom funds not yet present in the compiled registry
+    for (const cf of portfolioState.customFunds || []) {
+      const codeUpper = cf.code.toUpperCase();
+      if (!seenCodes.has(codeUpper) && !registryCodeSet.has(codeUpper)) {
+        seenCodes.add(codeUpper);
+        list.push(cf);
       }
     }
 
@@ -210,7 +221,7 @@ export const FundAllocationsPanel: React.FC<FundAllocationsPanelProps> = ({
     }
 
     return list;
-  }, [fundsRegistry, portfolioState.customFunds, portfolioState.fundBalances]);
+  }, [fundsRegistry, portfolioState.customFunds, portfolioState.fundBalances, registryCodeSet]);
 
   const isKiwiFund = (f: FundMetadata) => {
     if (typeof f.isKiwiSaver === 'boolean') {
