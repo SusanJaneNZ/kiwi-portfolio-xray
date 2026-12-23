@@ -19,12 +19,13 @@
   },
   {
     "fund_code": "KERNEL_EMERGING_MARKETS",
-    "fund_name": "Kernel Emerging Markets Fund",
+    "fund_name": "Kernel Emerging Markets",
     "provider": "Kernel",
     "fnd_code": "FND52049",
     "scheme_id": "SCH12697",
     "offer_id": "OFR12698",
-    "is_etf": false
+    "is_etf": false,
+    "is_kiwisaver": false
   },
   {
     "fund_code": "KERNEL_GLOBAL_ESG_HEDGED",
