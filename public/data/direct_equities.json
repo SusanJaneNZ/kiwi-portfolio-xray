@@ -130,7 +130,7 @@
     "issuer_name": "Port of Tauranga"
   },
   {
-    "isin": "SEDOL:B0H0BC1",
+    "isin": "SEDOL:B7MTYY5",
     "name": "Vector Limited",
     "ticker": "VCT.NZ",
     "exchange": "NZX",
@@ -3698,7 +3698,7 @@
     "sector": "Health Care"
   },
   {
-    "isin": "ASX:BJY",
+    "isin": "SEDOL:BXQCCB5",
     "name": "BARRENJOEY GROUP LIMITED",
     "ticker": "BJY.AX",
     "exchange": "ASX",
@@ -11364,7 +11364,7 @@
     "sector": "Materials"
   },
   {
-    "isin": "SEDOL:BSXN8D0",
+    "isin": "ASX:OML",
     "name": "OOH!MEDIA LIMITED",
     "ticker": "OML.AX",
     "exchange": "ASX",
@@ -14256,7 +14256,7 @@
     "sector": "Industrials"
   },
   {
-    "isin": "SEDOL:B23HV20",
+    "isin": "ASX:SYR",
     "name": "SYRAH RESOURCES LIMITED",
     "ticker": "SYR.AX",
     "exchange": "ASX",
@@ -15072,7 +15072,7 @@
     "sector": "Materials"
   },
   {
-    "isin": "SEDOL:BSML1B4",
+    "isin": "ASX:VAU",
     "name": "VAULT MINERALS LIMITED",
     "ticker": "VAU.AX",
     "exchange": "ASX",
@@ -16050,7 +16050,7 @@
     "sector": "Materials"
   },
   {
-    "isin": "SEDOL:BPP1Y77",
+    "isin": "ASX:ZIP",
     "name": "ZIP CO LIMITED..",
     "ticker": "ZIP.AX",
     "exchange": "ASX",

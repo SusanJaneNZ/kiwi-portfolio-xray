@@ -13,7 +13,7 @@ import shutil
 import sys
 import threading
 import traceback
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -23,6 +23,7 @@ from urllib.parse import parse_qs, urlparse
 logger = logging.getLogger(__name__)
 
 from pipeline.adapters import PROVIDER_ADAPTERS, iter_staged_files
+from pipeline.adapters.base import parse_effective_date
 from pipeline.adapters.tabular_reader import read_tabular_rows
 from pipeline.enrichment.fuzzy_matcher import (
     SecurityMatcher,
@@ -364,6 +365,119 @@ class AdminService:
                 logger.warning("Error indexing spdr staged files: %s", exc)
 
         return result
+
+    @staticmethod
+    def _extract_staged_file_as_of(file_path: Path, prefer_day_first: bool = False) -> str | None:
+        """Quickly extracts an ISO YYYY-MM-DD as-of date from the top header rows of a staged CSV/XLSX."""
+        suffix = file_path.suffix.lower()
+        try:
+            if suffix == ".csv":
+                with open(file_path, "r", encoding="utf-8-sig", errors="ignore") as fh:
+                    for _ in range(15):
+                        line = fh.readline()
+                        if not line:
+                            break
+                        parsed = parse_effective_date(line, prefer_day_first=prefer_day_first)
+                        if parsed:
+                            return parsed
+            elif suffix == ".xlsx":
+                import openpyxl
+
+                wb = openpyxl.load_workbook(file_path, read_only=True, data_only=True)
+                try:
+                    ws = wb.active
+                    if ws is not None:
+                        for row_idx, row in enumerate(ws.iter_rows(values_only=True)):
+                            if row_idx >= 12:
+                                break
+                            row_text = " ".join(str(c) for c in row if c is not None).strip()
+                            if not row_text:
+                                continue
+                            parsed = parse_effective_date(row_text, prefer_day_first=prefer_day_first)
+                            if parsed:
+                                return parsed
+                finally:
+                    wb.close()
+        except Exception as exc:
+            logger.debug("Could not extract as-of date from %s: %s", file_path.name, exc)
+        return None
+
+    def get_staged_master_status(self) -> dict[str, dict[str, Any]]:
+        """Returns filename, disclosure as-of date, and age in days for each staged Master ETF file."""
+        today = date.today()
+        status: dict[str, dict[str, Any]] = {}
+
+        def _record(provider: str, ticker: str, file_path: Path, prefer_day_first: bool) -> None:
+            key = f"{provider}:{ticker.upper()}"
+            stat = file_path.stat()
+            modified_date = datetime.fromtimestamp(stat.st_mtime, tz=timezone.utc).strftime("%Y-%m-%d")
+            as_of_date = self._extract_staged_file_as_of(file_path, prefer_day_first=prefer_day_first)
+            effective_date = as_of_date or modified_date
+            try:
+                age_days = max(0, (today - date.fromisoformat(effective_date)).days)
+            except ValueError:
+                age_days = None
+
+            entry = {
+                "filename": file_path.name,
+                "as_of_date": as_of_date,
+                "modified_date": modified_date,
+                "effective_date": effective_date,
+                "age_days": age_days,
+            }
+            existing = status.get(key)
+            if not existing or effective_date > existing["effective_date"]:
+                status[key] = entry
+
+        # Vanguard
+        vg_dir = self.staging_dir / "vanguard"
+        if vg_dir.exists():
+            try:
+                from pipeline.adapters.vanguard_adapter import VanguardAdapter
+                v_ad = VanguardAdapter()
+                for f in vg_dir.glob("*.csv"):
+                    ticker = v_ad._extract_ticker_from_text(f.name)
+                    if not ticker:
+                        try:
+                            lines = f.read_text(encoding="utf-8", errors="ignore").splitlines()[:15]
+                            for line in lines:
+                                ticker = v_ad._extract_ticker_from_text(line)
+                                if ticker:
+                                    break
+                        except Exception:
+                            pass
+                    if ticker:
+                        _record("vanguard", ticker, f, prefer_day_first=False)
+            except Exception as exc:
+                logger.warning("Error reading vanguard master metadata: %s", exc)
+
+        # iShares
+        is_dir = self.staging_dir / "ishares"
+        if is_dir.exists():
+            try:
+                from pipeline.adapters.ishares_adapter import ISharesAdapter
+                i_ad = ISharesAdapter()
+                for f in is_dir.glob("*.csv"):
+                    ticker = i_ad._extract_ticker_from_filename(f.name)
+                    if ticker:
+                        _record("ishares", ticker, f, prefer_day_first=True)
+            except Exception as exc:
+                logger.warning("Error reading ishares master metadata: %s", exc)
+
+        # SPDR
+        sp_dir = self.staging_dir / "spdr"
+        if sp_dir.exists():
+            try:
+                from pipeline.adapters.spdr_adapter import SPDRAdapter
+                s_ad = SPDRAdapter()
+                for f in list(sp_dir.glob("*.csv")) + list(sp_dir.glob("*.xlsx")):
+                    ticker = s_ad._extract_ticker(f.name)
+                    if ticker:
+                        _record("spdr", ticker, f, prefer_day_first=False)
+            except Exception as exc:
+                logger.warning("Error reading spdr master metadata: %s", exc)
+
+        return status
 
     def _get_unresolved_fund_codes(self) -> set[str]:
         """Loads fund codes with unmapped company holdings from unresolved_entries.json."""
@@ -969,7 +1083,10 @@ def make_handler(service: AdminService) -> type[BaseHTTPRequestHandler]:
                 elif path in {"/api/manual-securities", "/api/custom-companies"}:
                     self._send_json({"manual_securities": service.get_manual_securities()})
                 elif path == "/api/feeders":
-                    self._send_json({"feeders": service.get_feeder_registry()})
+                    self._send_json({
+                        "feeders": service.get_feeder_registry(),
+                        "master_files": service.get_staged_master_status(),
+                    })
                 elif path in {"/api/security-master", "/api/company-register"}:
                     q = qs.get("q", [""])[0]
                     self._send_json({"results": service.search_security_master(q)})

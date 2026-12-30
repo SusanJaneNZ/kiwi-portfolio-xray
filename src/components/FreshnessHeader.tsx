@@ -1,6 +1,7 @@
 import React from 'react';
 import { dispatchToggleAllPanels } from './CollapsiblePanel';
 import { FreshnessEnvelope } from '../types/portfolio';
+import { STALE_DISCLOSURE_DAYS } from '../engine/freshness';
 
 const ExpandAllIcon: React.FC<{ className?: string }> = ({ className = 'w-4 h-4' }) => (
   <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -79,7 +80,7 @@ export const FreshnessHeader: React.FC<FreshnessHeaderProps> = ({
             )}
             {envelope.isAnyStale && (
               <span className="text-[11px] bg-amber-500/20 text-amber-300 px-1.5 py-0.5 rounded font-medium">
-                Stale (&gt;90d)
+                Stale (&gt;{STALE_DISCLOSURE_DAYS}d)
               </span>
             )}
           </div>

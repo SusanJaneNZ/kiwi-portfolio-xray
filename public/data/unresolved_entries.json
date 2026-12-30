@@ -1,1 +1,28 @@
-[]
+[
+  {
+    "provider": "Kernel",
+    "fund_code": "KERNEL_GLOBAL_PROPERTY_HEDGED",
+    "raw_name": "LXP Industrial Trust",
+    "raw_ticker": "",
+    "weight": 0.001622,
+    "reason": "ambiguous_collision_spread_0.04",
+    "suggested_snippet": {
+      "*": {
+        "LXP Industrial Trust": "INSERT_CANONICAL_ISIN"
+      }
+    }
+  },
+  {
+    "provider": "Simplicity",
+    "fund_code": "SIMPLICITY_KIWISAVER_GROWTH",
+    "raw_name": "Warner Bros Discovery Inc",
+    "raw_ticker": "",
+    "weight": 0.000616,
+    "reason": "ambiguous_collision_spread_0.00",
+    "suggested_snippet": {
+      "*": {
+        "Warner Bros Discovery Inc": "INSERT_CANONICAL_ISIN"
+      }
+    }
+  }
+]

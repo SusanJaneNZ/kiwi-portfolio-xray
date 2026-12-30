@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CollapsiblePanel } from '../CollapsiblePanel';
 import { BucketSelect } from './BucketSelect';
+import { FormattedNumberInput } from './FormattedNumberInput';
 import {
   FixedInterestCategory,
   FixedInterestHolding,
@@ -530,18 +531,16 @@ export const FixedInterestPanel: React.FC<FixedInterestPanelProps> = ({
                     <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500 font-mono text-xs">
                       $
                     </span>
-                    <input
-                      type="number"
-                      min="0"
-                      step="100"
-                      value={dep.valueNZD || ''}
-                      onChange={(e) => handleValueChange(dep.id, e.target.value)}
+                    <FormattedNumberInput
+                      value={dep.valueNZD}
+                      maximumFractionDigits={2}
+                      onChange={(val) => handleValueChange(dep.id, val)}
                       onBlur={() => {
                         if (!dep.valueNZD || dep.valueNZD <= 0) handleRemoveHolding(dep.id);
                       }}
                       placeholder="0"
                       aria-label={`Principal for ${dep.institution} ${dep.name || dep.label}`}
-                      className="w-28 pl-6 pr-2.5 py-1.5 bg-slate-900 border border-slate-700/80 rounded-lg text-right font-mono text-xs text-white focus:outline-none focus:ring-1 focus:ring-amber-500"
+                      className="w-32 pl-6 pr-2.5 py-1.5 bg-slate-900 border border-slate-700/80 rounded-lg text-right font-mono text-xs text-white focus:outline-none focus:ring-1 focus:ring-amber-500"
                     />
                   </div>
 

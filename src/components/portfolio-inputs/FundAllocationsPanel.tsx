@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { CollapsiblePanel } from '../CollapsiblePanel';
 import { BucketSelect } from './BucketSelect';
+import { FormattedNumberInput } from './FormattedNumberInput';
 import { FundAssetClass, FundMetadata, UserPortfolioState } from '../../types/portfolio';
 import { formatNZD } from '../../utils/format';
 import { ParsedSmartInvestorUrl, parseAndValidateFundUrl } from '../../utils/fundUrl';
@@ -826,15 +827,13 @@ Please add this fund to \`pipeline/fund_catalog.json\` so it is ingested into th
                 </div>
 
                 <div className="flex items-center gap-2 self-end sm:self-center">
-                  <div className="w-28 relative">
+                  <div className="w-32 relative">
                     <span className="absolute left-2.5 top-1.5 text-slate-500 text-xs">$</span>
-                    <input
-                      type="number"
-                      step="any"
-                      min="0"
-                      value={balance > 0 ? balance : ''}
+                    <FormattedNumberInput
+                      value={balance}
+                      maximumFractionDigits={2}
                       onFocus={() => setFocusedFundCode(fund.code)}
-                      onChange={(e) => handleFundBalanceChange(fund.code, e.target.value)}
+                      onChange={(val) => handleFundBalanceChange(fund.code, val)}
                       onBlur={() => {
                         setFocusedFundCode((prev) => (prev === fund.code ? null : prev));
                       }}
