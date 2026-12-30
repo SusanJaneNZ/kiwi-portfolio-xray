@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CollapsiblePanel } from '../CollapsiblePanel';
 import { BucketSelect } from './BucketSelect';
+import { FormattedNumberInput } from './FormattedNumberInput';
 import {
   DirectEquityCatalogItem,
   DirectHolding,
@@ -770,14 +771,12 @@ export const DirectSharesPanel: React.FC<DirectSharesPanelProps> = ({
                   </select>
 
                   {/* Share Count Input */}
-                  <div className="w-24 relative" title="Number of Shares / Units held">
-                    <input
-                      type="number"
-                      min="0"
-                      step="any"
-                      value={safeShares > 0 ? safeShares : ''}
+                  <div className="w-28 relative" title="Number of Shares / Units held">
+                    <FormattedNumberInput
+                      value={safeShares}
+                      maximumFractionDigits={4}
                       placeholder="Shares"
-                      onChange={(e) => handleSharesChange(dh.isin, e.target.value)}
+                      onChange={(val) => handleSharesChange(dh.isin, val)}
                       onBlur={() => {
                         if (safeShares <= 0) handleRemoveDirect(dh.isin);
                       }}

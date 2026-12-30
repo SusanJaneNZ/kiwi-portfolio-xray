@@ -510,7 +510,7 @@
     "effective_date": "2026-09-30",
     "cash_ratio": 0.0436,
     "hedging_ratio": 0.0,
-    "constituent_count": 502,
+    "constituent_count": 501,
     "asset_class": "mixed",
     "cadence": "monthly",
     "is_stale": false
@@ -522,7 +522,7 @@
     "effective_date": "2026-09-30",
     "cash_ratio": 0.0,
     "hedging_ratio": 0.0,
-    "constituent_count": 502,
+    "constituent_count": 501,
     "asset_class": "mixed",
     "cadence": "monthly",
     "is_stale": false
@@ -558,7 +558,7 @@
     "effective_date": "2026-09-30",
     "cash_ratio": 0.0244,
     "hedging_ratio": 0.0,
-    "constituent_count": 847,
+    "constituent_count": 845,
     "asset_class": "mixed",
     "cadence": "monthly",
     "is_stale": false
@@ -570,7 +570,7 @@
     "effective_date": "2026-09-30",
     "cash_ratio": 0.0007,
     "hedging_ratio": 0.0,
-    "constituent_count": 10186,
+    "constituent_count": 10144,
     "asset_class": "equity",
     "cadence": "monthly",
     "is_stale": false
@@ -582,7 +582,7 @@
     "effective_date": "2026-09-30",
     "cash_ratio": 0.0016,
     "hedging_ratio": 0.0,
-    "constituent_count": 505,
+    "constituent_count": 506,
     "asset_class": "equity",
     "cadence": "monthly",
     "is_stale": false
@@ -594,7 +594,7 @@
     "effective_date": "2026-09-30",
     "cash_ratio": 0.0008,
     "hedging_ratio": 0.0,
-    "constituent_count": 1242,
+    "constituent_count": 1239,
     "asset_class": "equity",
     "cadence": "monthly",
     "is_stale": false
@@ -606,7 +606,7 @@
     "effective_date": "2026-09-30",
     "cash_ratio": 0.0008,
     "hedging_ratio": 0.0,
-    "constituent_count": 2341,
+    "constituent_count": 2319,
     "asset_class": "equity",
     "cadence": "monthly",
     "is_stale": false
@@ -618,7 +618,7 @@
     "effective_date": "2026-09-30",
     "cash_ratio": 0.0008,
     "hedging_ratio": 0.0,
-    "constituent_count": 6510,
+    "constituent_count": 6485,
     "asset_class": "equity",
     "cadence": "monthly",
     "is_stale": false
@@ -630,7 +630,7 @@
     "effective_date": "2026-09-30",
     "cash_ratio": 0.0003,
     "hedging_ratio": 0.0,
-    "constituent_count": 589,
+    "constituent_count": 191,
     "asset_class": "equity",
     "cadence": "monthly",
     "is_stale": false
@@ -642,7 +642,7 @@
     "effective_date": "2026-09-30",
     "cash_ratio": 0.0017,
     "hedging_ratio": 0.0,
-    "constituent_count": 1301,
+    "constituent_count": 1289,
     "asset_class": "equity",
     "cadence": "monthly",
     "is_stale": false
@@ -654,7 +654,7 @@
     "effective_date": "2026-09-30",
     "cash_ratio": 0.0018,
     "hedging_ratio": 0.0,
-    "constituent_count": 271,
+    "constituent_count": 270,
     "asset_class": "equity",
     "cadence": "monthly",
     "is_stale": false
@@ -666,7 +666,7 @@
     "effective_date": "2026-09-30",
     "cash_ratio": 0.0004,
     "hedging_ratio": 0.0,
-    "constituent_count": 462,
+    "constituent_count": 446,
     "asset_class": "equity",
     "cadence": "monthly",
     "is_stale": false
@@ -678,7 +678,7 @@
     "effective_date": "2026-09-30",
     "cash_ratio": 0.0004,
     "hedging_ratio": 0.0,
-    "constituent_count": 360,
+    "constituent_count": 357,
     "asset_class": "equity",
     "cadence": "monthly",
     "is_stale": false
@@ -702,7 +702,7 @@
     "effective_date": "2026-09-30",
     "cash_ratio": 0.0004,
     "hedging_ratio": 0.0,
-    "constituent_count": 1,
+    "constituent_count": 2,
     "asset_class": "equity",
     "cadence": "monthly",
     "is_stale": false
@@ -714,7 +714,7 @@
     "effective_date": "2026-09-30",
     "cash_ratio": 0.0004,
     "hedging_ratio": 0.0,
-    "constituent_count": 1661,
+    "constituent_count": 1678,
     "asset_class": "equity",
     "cadence": "monthly",
     "is_stale": false
@@ -726,7 +726,7 @@
     "effective_date": "2026-09-30",
     "cash_ratio": 0.0,
     "hedging_ratio": 0.0,
-    "constituent_count": 301,
+    "constituent_count": 297,
     "asset_class": "equity",
     "cadence": "monthly",
     "is_stale": false
@@ -750,7 +750,7 @@
     "effective_date": "2026-09-30",
     "cash_ratio": 0.0,
     "hedging_ratio": 0.0,
-    "constituent_count": 143,
+    "constituent_count": 142,
     "asset_class": "equity",
     "cadence": "monthly",
     "is_stale": false
@@ -762,7 +762,7 @@
     "effective_date": "2026-09-30",
     "cash_ratio": 0.0004,
     "hedging_ratio": 0.0,
-    "constituent_count": 152,
+    "constituent_count": 143,
     "asset_class": "equity",
     "cadence": "monthly",
     "is_stale": false
@@ -774,7 +774,7 @@
     "effective_date": "2026-09-30",
     "cash_ratio": 0.0,
     "hedging_ratio": 0.0,
-    "constituent_count": 10186,
+    "constituent_count": 10144,
     "asset_class": "equity",
     "cadence": "monthly",
     "is_stale": false
@@ -786,7 +786,7 @@
     "effective_date": "2026-09-30",
     "cash_ratio": 0.0,
     "hedging_ratio": 0.0,
-    "constituent_count": 505,
+    "constituent_count": 506,
     "asset_class": "equity",
     "cadence": "monthly",
     "is_stale": false
@@ -798,7 +798,7 @@
     "effective_date": "2026-09-30",
     "cash_ratio": 0.001,
     "hedging_ratio": 0.0,
-    "constituent_count": 135,
+    "constituent_count": 136,
     "asset_class": "equity",
     "cadence": "monthly",
     "is_stale": false
@@ -822,7 +822,7 @@
     "effective_date": "2026-09-30",
     "cash_ratio": 0.0022,
     "hedging_ratio": 0.0,
-    "constituent_count": 298,
+    "constituent_count": 297,
     "asset_class": "equity",
     "cadence": "monthly",
     "is_stale": false
@@ -834,7 +834,7 @@
     "effective_date": "2026-09-30",
     "cash_ratio": 0.0007,
     "hedging_ratio": 0.0,
-    "constituent_count": 2702,
+    "constituent_count": 2676,
     "asset_class": "equity",
     "cadence": "monthly",
     "is_stale": false

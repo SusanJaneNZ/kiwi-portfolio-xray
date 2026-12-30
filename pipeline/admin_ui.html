@@ -853,14 +853,15 @@
         canAutoFetch: false,
       },
       ishares: {
-        name: 'iShares (BlackRock) Master ETFs (IWLD, IVV, SAEU, etc.)',
+        name: 'iShares (BlackRock) Master ETFs (IWLD, IVV, SAJP, SAEM, SAEU, SASU, etc.)',
         folder: 'data/staging/ishares/',
         format: 'CSV (<TICKER>_holdings.csv)',
         links: [
           { label: 'BlackRock Australia Products', url: 'https://www.blackrock.com/au/products/investment-funds' },
+          { label: 'iShares UK / UCITS (SAJP, SAEM, SAEU, SASU)', url: 'https://www.ishares.com/uk/individual/en/products/etf-investments' },
           { label: 'iShares US Portal', url: 'https://www.ishares.com' },
         ],
-        instructions: 'Search product ticker (e.g. IWLD) → Product page → Click "Download Holdings" (CSV).',
+        instructions: 'Search product ticker (AU/US tickers like IWLD/IVV on BlackRock AU or iShares US; European UCITS ESG tickers like SAJP, SAEM, SAEU, SASU on iShares UK) → Product page → Click "Download Holdings" (CSV).',
         canAutoFetch: false,
       },
       spdr: {
@@ -2059,7 +2060,25 @@
       const data = await api('/api/feeders');
       const container = document.getElementById('feeder-pairings-list');
       const feeders = data.feeders || {};
-      feederCodesState = Object.keys(feeders);
+      const masterFiles = data.master_files || {};
+
+      const getMasterStatus = (entry) => {
+        const prov = (entry.master_provider || '').trim().toLowerCase();
+        const tick = (entry.master_ticker || '').trim().toUpperCase();
+        return masterFiles[`${prov}:${tick}`] || null;
+      };
+
+      const sortAgeScore = (code) => {
+        const st = getMasterStatus(feeders[code] || {});
+        if (!st) return Number.POSITIVE_INFINITY; // Missing master file at very top
+        return typeof st.age_days === 'number' ? st.age_days : Number.POSITIVE_INFINITY - 1;
+      };
+
+      // Order oldest (and missing) underlying master constituent files at the top
+      feederCodesState = Object.keys(feeders).sort((a, b) => {
+        const diff = sortAgeScore(b) - sortAgeScore(a);
+        return diff !== 0 ? diff : a.localeCompare(b);
+      });
       feederEntriesMapState = feeders;
 
       // Prune any configured feeders from unconfiguredFeedersState
@@ -2081,12 +2100,26 @@
       let html = '';
       feederCodesState.forEach((code, idx) => {
         const entry = feeders[code] || {};
+        const st = getMasterStatus(entry);
+        let ageBadge = '';
+        if (!st) {
+          ageBadge = `<span class="mono" style="margin-left: 8px; padding: 1px 6px; border-radius: 4px; font-size: 11px; background: rgba(239,68,68,0.15); color: var(--err); border: 1px solid rgba(239,68,68,0.35);" title="Master ETF constituent file not found in data/staging/">Missing file</span>`;
+        } else {
+          const days = typeof st.age_days === 'number' ? st.age_days : null;
+          const color = days === null || days > 90 ? 'var(--err)' : days > 45 ? 'var(--warn)' : 'var(--ok)';
+          const bg = days === null || days > 90 ? 'rgba(239,68,68,0.12)' : days > 45 ? 'rgba(245,158,11,0.14)' : 'rgba(16,185,129,0.12)';
+          const dateLabel = st.as_of_date ? `As of ${st.as_of_date}` : `Mod ${st.modified_date}`;
+          const ageLabel = days !== null ? ` · ${days}d old` : '';
+          const tip = `Staged file: ${st.filename}${st.as_of_date ? ` (as of ${st.as_of_date})` : ` (modified ${st.modified_date})`}`;
+          ageBadge = `<span class="mono" style="margin-left: 8px; padding: 1px 6px; border-radius: 4px; font-size: 11px; background: ${bg}; color: ${color};" title="${escapeHtml(tip)}">${escapeHtml(dateLabel + ageLabel)}</span>`;
+        }
         html += `
           <div class="file-row">
             <div>
               <strong class="mono">${escapeHtml(code)}</strong>
               <span style="color: var(--muted); font-size: 11px; margin-left: 6px;">${escapeHtml(entry.name || '')}</span>
               → <span class="mono" style="color: var(--ok);">${escapeHtml(entry.master_provider || '')}:${escapeHtml(entry.master_ticker || '')}</span>
+              ${ageBadge}
             </div>
             <div class="row-actions">
               <button class="btn btn-sm" onclick="editFeederByIdx(${idx})">Edit</button>

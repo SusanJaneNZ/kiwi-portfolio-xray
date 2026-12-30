@@ -11,6 +11,26 @@ export function formatNZD(value: number, decimals = 2): string {
   });
 }
 
+/**
+ * Formats a positive finite number with thousands separators for display in
+ * blurred numeric inputs (without forcing trailing .00 on whole numbers).
+ */
+export function formatEditableNumber(value: number, maximumFractionDigits = 2): string {
+  if (!Number.isFinite(value) || value <= 0) return "";
+  return value.toLocaleString("en-NZ", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits,
+  });
+}
+
+/**
+ * Strips commas, spaces, and currency symbols so pasted or formatted numbers
+ * parse cleanly while editing.
+ */
+export function sanitizeNumericInput(raw: string): string {
+  return raw.replace(/[,\s$]/g, "");
+}
+
 export function directHoldingValueNZD(
   holding: Pick<DirectHolding, "currency" | "value">,
   audNzdRate: number
